@@ -1,0 +1,23 @@
+
+services:
+  app:
+    image: eclipse-temurin:17-jdk
+    container_name: wallet-api
+    working_dir: /app
+
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+
+    environment:
+      HOME: /tmp
+
+    ports:
+      - "8080:8080"
+
+    volumes:
+      - .:/app
+      - ./.maven-cache:/tmp/.m2
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    command: ./mvnw spring-boot:run
