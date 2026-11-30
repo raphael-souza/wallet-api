@@ -1,23 +1,39 @@
-
 services:
+  init-perms:
+    image: eclipse-temurin:17-jdk-noble
+    user: "0:0"
+    command: chown -R "${APP_UID:-1000}:${APP_GID:-1000}" /home/app
+    volumes:
+      - maven_cache:/home/app
+
   app:
-    image: eclipse-temurin:17-jdk
+    image: eclipse-temurin:17-jdk-noble
     container_name: wallet-api
     working_dir: /app
 
     user: "${APP_UID:-1000}:${APP_GID:-1000}"
 
+    depends_on:
+      init-perms:
+        condition: service_completed_successfully
+
     environment:
-      HOME: /tmp
+      HOME: /home/app
+      MAVEN_OPTS: -Duser.home=/home/app
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+    volumes:
+      - .:/app
+      - maven_cache:/home/app
 
     ports:
       - "8080:8080"
-
-    volumes:
-      - .:/app
-      - ./.maven-cache:/tmp/.m2
 
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
     command: ./mvnw spring-boot:run
+
+volumes:
+  maven_cache:

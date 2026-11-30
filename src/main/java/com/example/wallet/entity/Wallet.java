@@ -23,7 +23,7 @@ public class Wallet {
     @Column(nullable = false)
     private String status;
 
-    @Column(name = "Created_at", nullable = false)
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
     protected Wallet() {
