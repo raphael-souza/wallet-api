@@ -2,10 +2,15 @@ package com.example.wallet.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name="wallets")
+@Table(name = "wallets")
 public class Wallet {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -23,8 +28,30 @@ public class Wallet {
     @Column(nullable = false)
     private String status;
 
+    @Column(nullable = false)
+    private String bitgoWalletId;
+
+    @Column(nullable = false)
+    private String type;
+
+    @Column(nullable = false)
+    private String role;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb", nullable = false)
+    private Map<String, Object> payload;
+
+    @Column(nullable = false)
+    private String receiveAddress;
+
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
+
+    @OneToMany(mappedBy = "wallet", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<WalletAsset> walletAssets = new ArrayList<WalletAsset>();
 
     protected Wallet() {
 
@@ -39,7 +66,9 @@ public class Wallet {
 
     @PrePersist
     protected void onCreate() {
-        this.createdAt = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now();
+        this.createdAt = now;
+        this.updatedAt = now;
     }
 
     public UUID getId() {
@@ -80,5 +109,53 @@ public class Wallet {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public void setPayload(Map<String, Object> payload) {
+        this.payload = payload;
+    }
+
+    public Map<String, Object> getPayload() {
+        return payload;
+    }
+
+    public String getBitgoWalletId() {
+        return bitgoWalletId;
+    }
+
+    public void setBitgoWalletId(String bitgoWalletId) {
+        this.bitgoWalletId = bitgoWalletId;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
+    public String getReceiveAddress() {
+        return receiveAddress;
+    }
+
+    public void setReceiveAddress(String receiveAddress) {
+        this.receiveAddress = receiveAddress;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

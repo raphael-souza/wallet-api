@@ -10,9 +10,9 @@ import com.example.wallet.dto.WalletResponse;
 
 import com.example.wallet.dto.WalletRequest;
 import com.example.wallet.entity.Wallet;
-import com.example.wallet.reposytory.WalletRepository;
+import com.example.wallet.repository.WalletRepository;
 
-@Service 
+@Service
 public class WalletService {
   private final WalletRepository repository;
 
@@ -22,19 +22,18 @@ public class WalletService {
 
   public WalletResponse create(WalletRequest request) {
     Wallet wallet = new Wallet(
-      request.label(),
-      request.coin(),
-      request.network()
-    );
+        request.label(),
+        request.coin(),
+        request.network());
 
     return toResponse(repository.save(wallet));
   }
 
   public List<WalletResponse> findAll() {
     return repository.findAll()
-      .stream()
-      .map(this::toResponse)
-      .toList();
+        .stream()
+        .map(this::toResponse)
+        .toList();
   }
 
   public WalletResponse findById(UUID id) {
@@ -58,20 +57,18 @@ public class WalletService {
 
   private Wallet findWallet(UUID id) {
     return repository.findById(id)
-      .orElseThrow(() -> new ResponseStatusException(
-        HttpStatus.NOT_FOUND,
-        "Wallet not found"
-      ));
+        .orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.NOT_FOUND,
+            "Wallet not found"));
   }
 
   private WalletResponse toResponse(Wallet wallet) {
     return new WalletResponse(
-      wallet.getId(),
-      wallet.getLabel(),
-      wallet.getCoin(),
-      wallet.getNetwork(),
-      wallet.getStatus(),
-      wallet.getCreatedAt()
-    );
+        wallet.getId(),
+        wallet.getLabel(),
+        wallet.getCoin(),
+        wallet.getNetwork(),
+        wallet.getStatus(),
+        wallet.getCreatedAt());
   }
 }

@@ -1,0 +1,9 @@
+ALTER Table wallets
+ADD COLUMN balance NUMERIC(36, 18),
+ADD COLUMN bitgo_wallet_id VARCHAR(255),
+ADD COLUMN type VARCHAR(50),
+ADD COLUMN role VARCHAR(50),
+ADD COLUMN receive_address VARCHAR(255),
+ADD COLUMN payload JSONB,
+ADD COLUMN created_by VARCHAR(255),
+ADD COLUMN updated_at TIMESTAMP;
