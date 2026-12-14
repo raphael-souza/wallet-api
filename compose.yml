@@ -34,6 +34,14 @@ services:
       - "host.docker.internal:host-gateway"
 
     command: ./mvnw spring-boot:run
+  bitgo-express:
+    image: bitgo/express:17.9.0 # verificar atualizações. travei nessa versão por compatibilidade
+    container_name: bitgo-express-api
+    ports:
+      - "3080:3080"
+    environment:
+      BITGO_ENV: test
+      BITGO_BIND: "0.0.0.0"
 
 volumes:
   maven_cache:

@@ -38,7 +38,7 @@ public class BitgoService {
     String url = this.baseUrl + "/api/v2/" + selectedCoin + "/wallet/generate?includeKeychains=false";
 
     BitgoMpcWalletRequest body = new BitgoMpcWalletRequest();
-    // 1. monta o body ra requisicao
+    // 1. monta o body da requisicao
     body.setLabel(label);
     body.setCoin(selectedCoin);
     body.setEnterprise(this.enterpriseId);

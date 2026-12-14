@@ -1,6 +1,7 @@
 package com.example.wallet.entity;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -157,5 +158,22 @@ public class Wallet {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public List<WalletAsset> getWalletAssets() {
+        return walletAssets;
+    }
+
+    public void addWalletAsset(String token) {
+        if (token == null || token.trim().isEmpty()) {
+            return;
+        }
+        String normalizedToken = token.trim();
+        for (WalletAsset existing : this.walletAssets) {
+            if (normalizedToken.equalsIgnoreCase(existing.getToken())) {
+                return;
+            }
+        }
+        this.walletAssets.add(new WalletAsset(this, normalizedToken, BigDecimal.ZERO));
     }
 }

@@ -4,6 +4,7 @@ import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
+import com.example.wallet.config.WalletProperties;
 import com.example.wallet.dto.WalletRequest;
 import com.example.wallet.dto.WalletResponse;
 import com.example.wallet.entity.Wallet;
@@ -17,10 +18,15 @@ public class CreateWalletUsecase {
 
   private final WalletRepository walletRepository;
   private final BitgoService bitgoService;
+  private final WalletProperties walletProperties;
 
-  public CreateWalletUsecase(WalletRepository walletRepository, BitgoService bitgoService) {
+  public CreateWalletUsecase(
+      WalletRepository walletRepository,
+      BitgoService bitgoService,
+      WalletProperties walletProperties) {
     this.walletRepository = walletRepository;
     this.bitgoService = bitgoService;
+    this.walletProperties = walletProperties;
   }
 
   @Transactional
@@ -37,6 +43,10 @@ public class CreateWalletUsecase {
     wallet.setType(getStringOrDefault(walletData, "type", "hot"));
     wallet.setRole(getStringOrDefault(walletData, "role", "admin"));
     wallet.setPayload(bitgoResponse);
+
+    for (String token : walletProperties.getDefaultAssets()) {
+      wallet.addWalletAsset(token);
+    }
 
     // TODO antes deve gerar eventos para criar carteira bitgo, webhooks e
     // whitelist.

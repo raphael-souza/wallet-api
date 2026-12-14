@@ -3,6 +3,7 @@ package com.example.wallet.controller;
 import com.example.wallet.dto.WalletRequest;
 import com.example.wallet.dto.WalletResponse;
 import com.example.wallet.service.WalletService;
+import com.example.wallet.usecase.CreateWalletUsecase;
 
 import jakarta.validation.Valid;
 
@@ -12,23 +13,25 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
-@RestController 
+
+@RestController
 @RequestMapping("/api/v1/wallets")
 public class WalletController {
 
   private final WalletService service;
+  private final CreateWalletUsecase createWalletUsecase;
 
-  public WalletController(WalletService service) {
+  public WalletController(WalletService service, CreateWalletUsecase createWalletUsecase) {
     this.service = service;
+    this.createWalletUsecase = createWalletUsecase;
   }
 
   @PostMapping
   public ResponseEntity<WalletResponse> create(
-    @Valid @RequestBody WalletRequest request
-  ) {
+      @Valid @RequestBody WalletRequest request) {
     return ResponseEntity
-      .status(HttpStatus.CREATED)
-      .body(service.create(request));
+        .status(HttpStatus.CREATED)
+        .body(createWalletUsecase.execute(request));
   }
 
   @GetMapping
@@ -43,9 +46,8 @@ public class WalletController {
 
   @PutMapping("/{id}")
   public WalletResponse update(
-    @PathVariable UUID id,
-    @Valid @RequestBody WalletRequest request
-  ) {
+      @PathVariable UUID id,
+      @Valid @RequestBody WalletRequest request) {
     return service.update(id, request);
   }
 
@@ -54,5 +56,5 @@ public class WalletController {
     service.delete(id);
     return ResponseEntity.noContent().build();
   }
-     
+
 }
