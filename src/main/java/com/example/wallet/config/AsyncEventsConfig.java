@@ -14,7 +14,7 @@ import java.lang.reflect.Method;
 import java.util.concurrent.Executor;
 
 @Configuration
-@EnableAsync
+@EnableAsync(proxyTargetClass = true)
 public class AsyncEventsConfig implements AsyncConfigurer {
     private static final Logger log = LoggerFactory.getLogger(AsyncEventsConfig.class);
 

@@ -2,15 +2,16 @@ package com.example.wallet.event;
 
 import java.time.Instant;
 import java.util.Set;
+import java.util.UUID;
 import java.util.LinkedHashSet;
 import java.util.Collections;
 
 public final class WalletCreatedEvent implements DomainEvent {
-  private final Long walletId;
+  private final UUID walletId;
   private final Set<String> initialAssets;
   private final Instant occurredAt;
 
-  public WalletCreatedEvent(Long walletId, Set<String> initialAssets) {
+  public WalletCreatedEvent(UUID walletId, Set<String> initialAssets) {
     this.walletId = walletId;
     this.initialAssets = initialAssets == null ? Collections.emptySet()
         : Collections.unmodifiableSet(
@@ -18,7 +19,7 @@ public final class WalletCreatedEvent implements DomainEvent {
     this.occurredAt = Instant.now();
   }
 
-  public Long getWalletId() {
+  public UUID getWalletId() {
     return walletId;
   }
 

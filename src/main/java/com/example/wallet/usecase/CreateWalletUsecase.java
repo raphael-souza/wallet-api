@@ -1,13 +1,17 @@
 package com.example.wallet.usecase;
 
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import com.example.wallet.config.WalletProperties;
 import com.example.wallet.dto.WalletRequest;
 import com.example.wallet.dto.WalletResponse;
 import com.example.wallet.entity.Wallet;
+import com.example.wallet.event.WalletCreatedEvent;
 import com.example.wallet.integration.BitgoService;
 import com.example.wallet.repository.WalletRepository;
 
@@ -19,14 +23,17 @@ public class CreateWalletUsecase {
   private final WalletRepository walletRepository;
   private final BitgoService bitgoService;
   private final WalletProperties walletProperties;
+  private final ApplicationEventPublisher eventPublisher;
 
   public CreateWalletUsecase(
       WalletRepository walletRepository,
       BitgoService bitgoService,
-      WalletProperties walletProperties) {
+      WalletProperties walletProperties,
+      ApplicationEventPublisher eventPublisher) {
     this.walletRepository = walletRepository;
     this.bitgoService = bitgoService;
     this.walletProperties = walletProperties;
+    this.eventPublisher = eventPublisher;
   }
 
   @Transactional
@@ -44,7 +51,9 @@ public class CreateWalletUsecase {
     wallet.setRole(getStringOrDefault(walletData, "role", "admin"));
     wallet.setPayload(bitgoResponse);
 
-    for (String token : walletProperties.getDefaultAssets()) {
+    Set<String> assets = new LinkedHashSet<String>(walletProperties.getDefaultAssets());
+
+    for (String token : assets) {
       wallet.addWalletAsset(token);
     }
 
@@ -55,6 +64,8 @@ public class CreateWalletUsecase {
     // carteira bitgo, caso sim,
     // armazenar de forma segura.
     Wallet saved = walletRepository.save(wallet);
+
+    eventPublisher.publishEvent(new WalletCreatedEvent(saved.getId(), assets));
 
     return new WalletResponse(
         saved.getId(),
