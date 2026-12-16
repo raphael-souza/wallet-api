@@ -75,4 +75,19 @@ public class BitgoService {
     result.put("wallet", responseBody);
     return result;
   }
+
+  public Map<String, Object> createInitialWebhooksToWallet(String bitgoWalletId, String coin) {
+    // TODO Auto-generated method stub
+    throw new UnsupportedOperationException("Unimplemented method 'createInitialWebhooksToWallet'");
+  }
+
+  public Map<String, Object> initializeWalletWithEnergyFee(String bitgoWalletId, String coin) {
+    // TODO Auto-generated method stub
+    throw new UnsupportedOperationException("Unimplemented method 'initializeWalletWithEnergyFee'");
+  }
+
+  public Map<String, Object> syncWalletBalance(String bitgoWalletId, String coin) {
+    // TODO Auto-generated method stub
+    throw new UnsupportedOperationException("Unimplemented method 'syncWalletBalance'");
+  }
 }

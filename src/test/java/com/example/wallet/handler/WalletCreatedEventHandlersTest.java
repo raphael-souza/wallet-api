@@ -5,9 +5,11 @@ import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 import java.util.LinkedHashSet;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -29,8 +31,10 @@ import org.springframework.transaction.support.TransactionCallbackWithoutResult;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.example.wallet.config.AsyncEventsConfig;
+import com.example.wallet.entity.Wallet;
 import com.example.wallet.event.WalletCreatedEvent;
 import com.example.wallet.integration.BitgoService;
+import com.example.wallet.repository.WalletRepository;
 
 @SpringJUnitConfig(classes = {
     AsyncEventsConfig.class,
@@ -83,6 +87,9 @@ class WalletCreatedEventHandlersTest {
   @MockitoBean
   private BitgoService bitgoService;
 
+  @MockitoBean
+  private WalletRepository walletRepository;
+
   @MockitoSpyBean
   private ProvisionWalletWebhooksHandler provisionWalletWebhooksHandler;
 
@@ -92,6 +99,10 @@ class WalletCreatedEventHandlersTest {
   @Test
   void shouldInvokeHandlersOnlyAfterTransactionCommit() {
     UUID walletId = UUID.randomUUID();
+    Wallet wallet = new Wallet("Main Wallet", "ttrx", "testnet");
+    wallet.setBitgoWalletId("bitgo-wallet-123");
+    when(this.walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
+
     Set<String> assets = new LinkedHashSet<String>(Arrays.asList("ttrx", "tusdt", "tbtc"));
     final WalletCreatedEvent event = new WalletCreatedEvent(walletId, assets);
 
@@ -109,6 +120,10 @@ class WalletCreatedEventHandlersTest {
     // Apos o commit, ambos os handlers sao executados assincronamente
     verify(this.provisionWalletWebhooksHandler, timeout(2000).times(1)).handle(event);
     verify(this.syncWalletBalanceHandler, timeout(2000).times(1)).handle(event);
+    verify(this.bitgoService, timeout(2000).times(1))
+        .createInitialWebhooksToWallet("bitgo-wallet-123", "ttrx");
+    verify(this.bitgoService, timeout(2000).times(1))
+        .syncWalletBalance("bitgo-wallet-123", "ttrx");
   }
 
   @Test

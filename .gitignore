@@ -32,3 +32,8 @@ build/
 ### VS Code ###
 .vscode/
 .env
+.sdkmanrc
+.env
+skills/system/run-workflow/SKILL.md
+AGENTS.md
+.env
