@@ -3,7 +3,7 @@ package com.example.wallet.handler;
 import com.example.wallet.entity.Wallet;
 import com.example.wallet.event.EventHandler;
 import com.example.wallet.event.WalletCreatedEvent;
-import com.example.wallet.integration.BitgoService;
+import com.example.wallet.integration.bitgo.BitgoService;
 import com.example.wallet.repository.WalletRepository;
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;

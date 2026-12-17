@@ -10,7 +10,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import com.example.wallet.entity.Wallet;
 import com.example.wallet.event.EventHandler;
 import com.example.wallet.event.WalletCreatedEvent;
-import com.example.wallet.integration.BitgoService;
+import com.example.wallet.integration.bitgo.BitgoService;
 import com.example.wallet.repository.WalletRepository;
 
 // Atualiza o valor disponível na Bitgo com o saldo da
@@ -36,7 +36,8 @@ public class SyncAssetBalanceHandler implements EventHandler<WalletCreatedEvent>
       Wallet wallet = this.walletRepository.findById(event.getWalletId())
           .orElseThrow(() -> new IllegalStateException("Wallet not found: " + event.getWalletId()));
 
-      // TODO: substituir por metodo especifico de sync por ativo quando implementado no BitgoService
+      // TODO: substituir por metodo especifico de sync por ativo quando implementado
+      // no BitgoService
       this.bitgoService.syncWalletBalance(wallet.getBitgoWalletId(), wallet.getCoin());
     } catch (Exception e) {
       log.error("Error while syncing asset balance for wallet: {}", event.getWalletId(), e);

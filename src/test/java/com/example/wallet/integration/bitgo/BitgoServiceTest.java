@@ -1,4 +1,4 @@
-package com.example.wallet.integration;
+package com.example.wallet.integration.bitgo;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

@@ -33,7 +33,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.example.wallet.config.AsyncEventsConfig;
 import com.example.wallet.entity.Wallet;
 import com.example.wallet.event.WalletCreatedEvent;
-import com.example.wallet.integration.BitgoService;
+import com.example.wallet.integration.bitgo.BitgoService;
 import com.example.wallet.repository.WalletRepository;
 
 @SpringJUnitConfig(classes = {

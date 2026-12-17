@@ -30,7 +30,7 @@ import com.example.wallet.dto.WalletResponse;
 import com.example.wallet.entity.Wallet;
 import com.example.wallet.entity.WalletAsset;
 import com.example.wallet.event.WalletCreatedEvent;
-import com.example.wallet.integration.BitgoService;
+import com.example.wallet.integration.bitgo.BitgoService;
 import com.example.wallet.repository.WalletRepository;
 
 @ExtendWith(MockitoExtension.class)

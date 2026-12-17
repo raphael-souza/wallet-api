@@ -1,4 +1,4 @@
-package com.example.wallet.integration;
+package com.example.wallet.integration.bitgo;
 
 import java.util.HashMap;
 import java.util.Map;
