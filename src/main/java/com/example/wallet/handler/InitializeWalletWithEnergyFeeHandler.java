@@ -7,10 +7,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
+import com.example.shared.event.EventHandler;
 import com.example.wallet.entity.Wallet;
 import com.example.wallet.integration.bitgo.BitgoService;
 import com.example.wallet.repository.WalletRepository;
-import com.example.wallet.event.EventHandler;
 import com.example.wallet.event.WalletCreatedEvent;
 
 @Component

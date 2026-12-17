@@ -1,4 +1,4 @@
-package com.example.webhook.controller;
+package com.example.webhookEvent.controller;
 
 import java.util.List;
 import java.util.Map;

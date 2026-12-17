@@ -1,4 +1,4 @@
-package com.example.webhook.entity;
+package com.example.webhookEvent.entity;
 
 import com.example.transfer.entity.Transfer;
 import com.example.wallet.entity.Wallet;

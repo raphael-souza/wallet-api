@@ -3,6 +3,9 @@ package com.example.wallet.event;
 import java.time.Instant;
 import java.util.Set;
 import java.util.UUID;
+
+import com.example.shared.event.DomainEvent;
+
 import java.util.LinkedHashSet;
 import java.util.Collections;
 

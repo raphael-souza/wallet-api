@@ -1,9 +1,9 @@
-package com.example.webhook.repository;
+package com.example.webhookEvent.repository;
 
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.example.webhook.entity.WebhookEvent;
+import com.example.webhookEvent.entity.WebhookEvent;
 
 public interface WebhookEventRepository extends JpaRepository<WebhookEvent, UUID> {
 }

@@ -1,4 +1,4 @@
-package com.example.wallet.event;
+package com.example.shared.event;
 
 import java.time.Instant;
 

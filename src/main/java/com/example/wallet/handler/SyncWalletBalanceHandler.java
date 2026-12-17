@@ -1,7 +1,7 @@
 package com.example.wallet.handler;
 
+import com.example.shared.event.EventHandler;
 import com.example.wallet.entity.Wallet;
-import com.example.wallet.event.EventHandler;
 import com.example.wallet.event.WalletCreatedEvent;
 import com.example.wallet.integration.bitgo.BitgoService;
 import com.example.wallet.repository.WalletRepository;
