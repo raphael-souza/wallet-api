@@ -35,6 +35,7 @@ class BitgoServiceTest {
     ReflectionTestUtils.setField(this.bitgoService, "accessToken", "test-access-token");
     ReflectionTestUtils.setField(this.bitgoService, "enterpriseId", "ent-123");
     ReflectionTestUtils.setField(this.bitgoService, "passphrase", "super-secret");
+    ReflectionTestUtils.setField(this.bitgoService, "webhookUrl", "http://localhost:8080/api/v1/webhooks/bitgo");
 
     RestTemplate restTemplate = (RestTemplate) ReflectionTestUtils.getField(this.bitgoService, "restTemplate");
     this.mockServer = MockRestServiceServer.bindTo(restTemplate).build();
@@ -135,6 +136,55 @@ class BitgoServiceTest {
         .andRespond(withBadRequest().body("{\"error\":\"invalid request\"}").contentType(MediaType.APPLICATION_JSON));
 
     assertThatThrownBy(() -> this.bitgoService.createMpcWallet("Invalid Wallet", "ttrx"))
+        .isInstanceOf(HttpClientErrorException.class);
+
+    this.mockServer.verify();
+  }
+
+  @Test
+  void shouldCreateWebhookToWalletWithProvidedCoinAndType() {
+    String responseJson = "{\"id\":\"wh-1\",\"type\":\"transfer\",\"url\":\"http://localhost:8080/api/v1/webhooks/bitgo\",\"state\":\"active\"}";
+
+    this.mockServer.expect(requestTo("http://localhost:3080/api/v2/trx/wallet/bitgo-wallet-1/webhooks"))
+        .andExpect(method(HttpMethod.POST))
+        .andExpect(header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE))
+        .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer test-access-token"))
+        .andExpect(jsonPath("$.type").value("transfer"))
+        .andExpect(jsonPath("$.url").value("http://localhost:8080/api/v1/webhooks/bitgo"))
+        .andRespond(withSuccess(responseJson, MediaType.APPLICATION_JSON));
+
+    Map<String, Object> result = this.bitgoService.createWebhookToWallet("bitgo-wallet-1", "trx", "transfer");
+
+    this.mockServer.verify();
+    assertThat(result).containsEntry("id", "wh-1");
+    assertThat(result).containsEntry("type", "transfer");
+    assertThat(result).containsEntry("url", "http://localhost:8080/api/v1/webhooks/bitgo");
+  }
+
+  @Test
+  void shouldUseDefaultCoinTtrxWhenCreatingWebhookWithBlankCoin() {
+    String responseJson = "{\"id\":\"wh-2\",\"type\":\"pendingapproval\"}";
+
+    this.mockServer.expect(requestTo("http://localhost:3080/api/v2/ttrx/wallet/bitgo-wallet-2/webhooks"))
+        .andExpect(method(HttpMethod.POST))
+        .andExpect(jsonPath("$.type").value("pendingapproval"))
+        .andExpect(jsonPath("$.url").value("http://localhost:8080/api/v1/webhooks/bitgo"))
+        .andRespond(withSuccess(responseJson, MediaType.APPLICATION_JSON));
+
+    Map<String, Object> result = this.bitgoService.createWebhookToWallet("bitgo-wallet-2", "  ", "pendingapproval");
+
+    this.mockServer.verify();
+    assertThat(result).containsEntry("id", "wh-2");
+    assertThat(result).containsEntry("type", "pendingapproval");
+  }
+
+  @Test
+  void shouldPropagateExceptionWhenBitgoReturnsErrorOnCreateWebhook() {
+    this.mockServer.expect(requestTo("http://localhost:3080/api/v2/ttrx/wallet/bitgo-wallet-3/webhooks"))
+        .andExpect(method(HttpMethod.POST))
+        .andRespond(withBadRequest().body("{\"error\":\"invalid webhook\"}").contentType(MediaType.APPLICATION_JSON));
+
+    assertThatThrownBy(() -> this.bitgoService.createWebhookToWallet("bitgo-wallet-3", "ttrx", "transfer"))
         .isInstanceOf(HttpClientErrorException.class);
 
     this.mockServer.verify();

@@ -31,6 +31,7 @@ import org.springframework.transaction.support.TransactionCallbackWithoutResult;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.example.wallet.config.AsyncEventsConfig;
+import com.example.wallet.config.WalletProperties;
 import com.example.wallet.entity.Wallet;
 import com.example.wallet.event.WalletCreatedEvent;
 import com.example.wallet.integration.bitgo.BitgoService;
@@ -90,6 +91,9 @@ class WalletCreatedEventHandlersTest {
   @MockitoBean
   private WalletRepository walletRepository;
 
+  @MockitoBean
+  private WalletProperties walletProperties;
+
   @MockitoSpyBean
   private ProvisionWalletWebhooksHandler provisionWalletWebhooksHandler;
 
@@ -102,6 +106,8 @@ class WalletCreatedEventHandlersTest {
     Wallet wallet = new Wallet("Main Wallet", "ttrx", "testnet");
     wallet.setBitgoWalletId("bitgo-wallet-123");
     when(this.walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
+    when(this.walletProperties.getInitialWebhooks())
+        .thenReturn(Arrays.asList("transfer", "pendingapproval"));
 
     Set<String> assets = new LinkedHashSet<String>(Arrays.asList("ttrx", "tusdt", "tbtc"));
     final WalletCreatedEvent event = new WalletCreatedEvent(walletId, assets);
@@ -121,7 +127,9 @@ class WalletCreatedEventHandlersTest {
     verify(this.provisionWalletWebhooksHandler, timeout(2000).times(1)).handle(event);
     verify(this.syncWalletBalanceHandler, timeout(2000).times(1)).handle(event);
     verify(this.bitgoService, timeout(2000).times(1))
-        .createInitialWebhooksToWallet("bitgo-wallet-123", "ttrx");
+        .createWebhookToWallet("bitgo-wallet-123", "ttrx", "transfer");
+    verify(this.bitgoService, timeout(2000).times(1))
+        .createWebhookToWallet("bitgo-wallet-123", "ttrx", "pendingapproval");
     verify(this.bitgoService, timeout(2000).times(1))
         .syncWalletBalance("bitgo-wallet-123", "ttrx");
   }
